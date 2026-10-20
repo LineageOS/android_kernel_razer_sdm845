@@ -47,10 +47,10 @@
 
 		qcom,mdss-dsi-pan-enable-dynamic-fps;
 		qcom,mdss-dsi-pan-fps-update = "dfps_immediate_porch_mode_vfp";
-		qcom,mdss-dsi-min-refresh-rate = <30>;
+		qcom,mdss-dsi-min-refresh-rate = <48>;
 		qcom,mdss-dsi-max-refresh-rate = <120>;
 		qcom,mdss-dsi-qsync-min-refresh-rate = <30>;
-		razer,mdss-dsi-refresh-rates = <30 40 48 50 60 90 120>;
+		razer,mdss-dsi-refresh-rates = <48 50 60 90 120>;
 		razer,mdss-dsi-pan-enable-ddic-scaling;
 		razer,mdss-dsi-disable-sending-pps;
 		razer,mdss-dsi-pre-switch-vfp = <2608>;
