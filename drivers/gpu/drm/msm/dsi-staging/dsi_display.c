@@ -732,7 +732,6 @@ static int dsi_display_status_bta_request(struct dsi_display *display)
 	return rc;
 }
 
-/* Should only be called with display lock held. */
 static int dsi_display_status_check_te(struct dsi_display *display, int trigger)
 {
 	int rc = 0;
@@ -761,6 +760,24 @@ static int dsi_display_status_check_te(struct dsi_display *display, int trigger)
 	dsi_display_change_te_irq_status(display, false);
 
 	return rc;
+}
+
+/* Should only be called with display lock held. */
+static void dsi_display_wait_for_cmd_mode_mdp_idle(struct dsi_display *display)
+{
+	int i;
+
+	if (display->config.panel_mode != DSI_OP_CMD_MODE)
+		return;
+
+	dsi_display_clk_ctrl(display->dsi_clk_handle,
+		DSI_ALL_CLKS, DSI_CLK_ON);
+
+	for (i = 0; i < display->ctrl_count; i++)
+		dsi_ctrl_wait_for_cmd_mode_mdp_idle(display->ctrl[i].ctrl);
+
+	dsi_display_clk_ctrl(display->dsi_clk_handle,
+		DSI_ALL_CLKS, DSI_CLK_OFF);
 }
 
 int dsi_display_check_status(void *display, bool te_check_override)
@@ -6546,6 +6563,9 @@ int dsi_display_enable(struct dsi_display *display)
 	}
 
 	if (mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) {
+		/* Don't switch panel command pages mid frame transfer. */
+		dsi_display_wait_for_cmd_mode_mdp_idle(display);
+
 		rc = dsi_panel_post_switch(display->panel);
 		if (rc) {
 			pr_err("[%s] failed to switch DSI panel mode, rc=%d\n",
